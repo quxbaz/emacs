@@ -1516,6 +1516,23 @@ A path-limited commit leaves anything else that is staged untouched."
             (message "Committed %s" rel)
           (user-error "Commit of %s failed; see `magit-process-buffer'" rel))))))
 
+(defun my/magit-display-buffer (buffer)
+  "Display magit BUFFER, putting status buffers in another window.
+Magit's traditional function gives `display-buffer' no action for status
+buffers, so in a single unsplittable window it falls back to the
+selected one. Here a status buffer reuses a window already showing it,
+else some other window, else a new window split off to the right. If
+the selected window already shows it, it stays put. Other buffers are
+displayed the traditional way."
+  (if (and (eq (buffer-local-value 'major-mode buffer) 'magit-status-mode)
+           (not (eq (window-buffer) buffer)))
+      (display-buffer buffer '((display-buffer-reuse-window
+                                display-buffer-use-some-window
+                                display-buffer-in-direction)
+                               (direction . right)
+                               (inhibit-same-window . t)))
+    (magit-display-buffer-traditional buffer)))
+
 (defun my/magit-copy-branch-name ()
   "Save the branch or tag at point to the kill ring, and echo it.
 Magit's own `magit-copy-section-value' resolves a ref to its hash before

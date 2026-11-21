@@ -199,7 +199,9 @@ the old contents remain on calc's undo list."
                 (unstaged . show)        ;; Expand the Unstaged section (show the file list)...
                 ([file unstaged] . hide))  ;; ...but keep each file's diff collapsed.
               ;; Update the revision buffer immediately when moving between commits.
-              magit-update-other-window-delay 0)
+              magit-update-other-window-delay 0
+              ;; Always open the status buffer in another window.
+              magit-display-buffer-function #'my/magit-display-buffer)
   :hooks (magit-mode-hook (lambda ()
                             (setq magit-save-repository-buffers nil)
                             (add-to-list 'magit-no-confirm 'stage-all-changes)
