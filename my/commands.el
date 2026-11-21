@@ -627,6 +627,38 @@ root, jump to the Emacs directory."
                   (dired user-emacs-directory)))))
         (t (call-interactively 'dired-jump))))
 
+(defvar my/dired-reuse-buffers nil
+  "Non-nil means dired may reuse an existing buffer for a directory.
+By default `my/dired-find-buffer-nocreate' makes every dired visit
+create a fresh buffer. Bind this to t to get dired's usual reuse.")
+
+(defun my/dired-find-buffer-nocreate (orig &rest args)
+  "Around advice for `dired-find-buffer-nocreate'.
+Find no existing buffer, so dired creates a fresh one, unless
+`my/dired-reuse-buffers' is non-nil."
+  (when my/dired-reuse-buffers
+    (apply orig args)))
+
+(defun my/bookmark-reuse-dired-buffer (orig bookmark)
+  "Around advice for `bookmark-handle-bookmark'.
+When BOOKMARK is a directory, reuse an existing dired buffer for it
+rather than piling up duplicates like \"downloads<7>\". The exception:
+if another window on this frame already shows that directory, create a
+fresh buffer, so there are two to work between."
+  (let* ((file (bookmark-get-filename bookmark))
+         (dir (and file (file-name-as-directory (expand-file-name file))))
+         (my/dired-reuse-buffers
+          (and dir
+               (not (seq-some
+                     (lambda (win)
+                       (with-current-buffer (window-buffer win)
+                         (and (derived-mode-p 'dired-mode)
+                              (equal (file-name-as-directory
+                                      (expand-file-name default-directory))
+                                     dir))))
+                     (delq (selected-window) (window-list)))))))
+    (funcall orig bookmark)))
+
 (defun my/dired-up-directory ()
   "Like dired-up-directory, but doesn't spawn a new buffer."
   (interactive)

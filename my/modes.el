@@ -9,6 +9,8 @@
 
 (my/setup bookmark
   :init (setq bookmark-save-flag 1)  ;; Save ~/.emacs.d/bookmarks on every change.
+        ;; Jumping to a directory reuses its dired buffer unless another window shows it.
+        (advice-add 'bookmark-handle-bookmark :around #'my/bookmark-reuse-dired-buffer)
   :bindings (:hook bookmark-bmenu-mode-hook) bookmark-bmenu-mode-map
             "D" (my/cmd (bookmark-bmenu-unmark-all)
                         (bookmark-bmenu-delete)
@@ -51,7 +53,9 @@
         (setq dired-omit-files "^\\.$\\|^\\.\\.$")  ;; Hide . and .. directories.
         (setq dired-omit-lines nil)
         (setq dired-omit-extensions nil)
-        (advice-add 'dired-find-buffer-nocreate :override #'ignore)  ;; Always create a fresh dired buffer instead of reusing an existing one.
+        ;; Always create a fresh dired buffer instead of reusing an existing one
+        ;; (bookmark jumps excepted; see the bookmark setup).
+        (advice-add 'dired-find-buffer-nocreate :around #'my/dired-find-buffer-nocreate)
   :after dired
          (add-to-list 'dired-no-confirm 'load)  ;; L (dired-do-load) without confirmation.
   :hooks (dired-mode-hook (lambda ()
