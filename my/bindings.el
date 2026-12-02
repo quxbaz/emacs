@@ -320,6 +320,9 @@ windows of the frame I'm looking at."
 (global-set-key (kbd "<f4>") 'magit-file-checkout)
 (global-set-key (kbd "C-M-l") 'magit-blame-addition)
 (global-set-key (kbd "C-M-b") 'magit-blob-mode)
+(with-eval-after-load 'magit-files
+  (keymap-set magit-blob-mode-map "j" 'magit-blob-next)
+  (keymap-set magit-blob-mode-map "k" 'magit-blob-previous))
 (global-set-key (kbd "C-c C-p") 'diff-hl-previous-hunk)
 (global-set-key (kbd "C-c C-n") 'diff-hl-next-hunk)
 
