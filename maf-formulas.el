@@ -5,6 +5,27 @@
 ;; of formula plists; see modules/maf-formulas.el for the plist shape.
 ;; Edit freely by hand.
 
+(require 'seq)
+
+;; maf lists categories alphabetically, which would scatter the applied
+;; groups among the math ones. These go last instead, in this order.
+(defvar my/maf-formulas-trailing-categories '("Physics" "Engineering")
+  "Category prefixes listed after the math groups in the formula menu.")
+
+(defun my/maf-formulas-trailing-last (groups)
+  "Move the GROUPS named by `my/maf-formulas-trailing-categories' to the end.
+GROUPS is the alist of (CATEGORY . FORMULAS) the menu is built from;
+the rest keep their alphabetical order."
+  (let ((trailing-p (lambda (g)
+                      (seq-some (lambda (p) (string-prefix-p p (car g)))
+                                my/maf-formulas-trailing-categories))))
+    (append (seq-remove trailing-p groups)
+            (mapcan (lambda (p)
+                      (seq-filter (lambda (g) (string-prefix-p p (car g))) groups))
+                    my/maf-formulas-trailing-categories))))
+
+(advice-add 'maf-formulas--groups-source :filter-return #'my/maf-formulas-trailing-last)
+
 (setq maf-formulas-user
   '((:name "area-of-triangle" :title "Area of triangle" :category "Geometry — 2D: Triangle" :expr (calcFunc-eq (var A var-A) (* (frac 1 2) (* (var b var-b) (var h var-h)))) :doc "Area of a triangle from its base and height." :vars ((A . "area") (b . "base") (h . "height")))
     (:name "area-of-general-triangle" :title "Area of general triangle" :category "Geometry — 2D: Triangle" :expr (calcFunc-eq (var A var-A) (* (frac 1 2) (* (var a var-a) (* (var b var-b) (calcFunc-sin (var C var-C)))))) :doc "Area from two sides and their included angle." :vars ((A . "area") (a . "side a") (b . "side b") (C . "included angle")))
