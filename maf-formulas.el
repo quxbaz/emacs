@@ -5,26 +5,11 @@
 ;; of formula plists; see modules/maf-formulas.el for the plist shape.
 ;; Edit freely by hand.
 
-(require 'seq)
-
-;; maf lists categories alphabetically, which would scatter the applied
-;; groups among the math ones. These go last instead, in this order.
-(defvar my/maf-formulas-trailing-categories '("Physics" "Engineering")
-  "Category prefixes listed after the math groups in the formula menu.")
-
-(defun my/maf-formulas-trailing-last (groups)
-  "Move the GROUPS named by `my/maf-formulas-trailing-categories' to the end.
-GROUPS is the alist of (CATEGORY . FORMULAS) the menu is built from;
-the rest keep their alphabetical order."
-  (let ((trailing-p (lambda (g)
-                      (seq-some (lambda (p) (string-prefix-p p (car g)))
-                                my/maf-formulas-trailing-categories))))
-    (append (seq-remove trailing-p groups)
-            (mapcan (lambda (p)
-                      (seq-filter (lambda (g) (string-prefix-p p (car g))) groups))
-                    my/maf-formulas-trailing-categories))))
-
-(advice-add 'maf-formulas--groups-source :filter-return #'my/maf-formulas-trailing-last)
+;; The applied formulas get a tab of their own beside the math:
+;; h/l in the menu switch between the two. Physics groups before
+;; engineering ones.
+(setq maf-formulas-sections
+      '(("Physics & Engineering" "Physics" "Engineering")))
 
 ;; maf binds TAB to fold every group and S-TAB to fold the group at
 ;; point. Here it's the other way round: TAB acts where point is.
