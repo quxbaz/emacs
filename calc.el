@@ -1,13 +1,13 @@
-;;; Mode settings stored by Calc on Mon Jul  6 17:40:58 2026
+;;; Mode settings stored by Calc on Wed Dec  9 14:05:48 2026
 (setq calc-graph-default-resolution 1000)
+;;; Geometry — 2D
 (setq calc-gnuplot-default-device "qt")
 (setq calc-display-trail nil)
+(setq calc-window-height 27)
 (setq calc-symbolic-mode t)
 (setq calc-prefer-frac t)
 (setq calc-always-load-extensions t)
 ;;; End of mode settings
-
-;;; Geometry — 2D
 (setq var-eq-area-of-triangle '(calcFunc-eq (var A var-A) (* (frac 1 2) (* (var b var-b) (var h var-h)))))
 (setq var-eq-area-of-general-triangle '(calcFunc-eq (var A var-A) (* (frac 1 2) (* (var a var-a) (* (var b var-b) (calcFunc-sin (var C var-C)))))))
 (setq var-eq-area-of-trapezoid '(calcFunc-eq (var A var-A) (* (frac 1 2) (* (var h var-h) (+ (var b1 var-b1) (var b2 var-b2))))))
