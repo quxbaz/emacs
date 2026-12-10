@@ -26,6 +26,19 @@ the rest keep their alphabetical order."
 
 (advice-add 'maf-formulas--groups-source :filter-return #'my/maf-formulas-trailing-last)
 
+;; maf binds TAB to fold every group and S-TAB to fold the group at
+;; point. Here it's the other way round: TAB acts where point is.
+(defun my/maf-formulas-swap-fold-keys (name &rest _)
+  "In the formula menu NAME, TAB folds the group at point, S-TAB all groups."
+  (when (equal name "*maf-formulas*")
+    (with-current-buffer name
+      (let ((map (make-sparse-keymap)))
+        (define-key map (kbd "TAB") #'filter-view-toggle-group)
+        (define-key map (kbd "<backtab>") #'filter-view-toggle-all-groups)
+        (use-local-map (make-composed-keymap map (current-local-map)))))))
+
+(advice-add 'filter-view-setup :after #'my/maf-formulas-swap-fold-keys)
+
 (setq maf-formulas-user
   '((:name "area-of-triangle" :title "Area of triangle" :category "Geometry — 2D: Triangle" :expr (calcFunc-eq (var A var-A) (* (frac 1 2) (* (var b var-b) (var h var-h)))) :doc "Area of a triangle from its base and height." :vars ((A . "area") (b . "base") (h . "height")))
     (:name "area-of-general-triangle" :title "Area of general triangle" :category "Geometry — 2D: Triangle" :expr (calcFunc-eq (var A var-A) (* (frac 1 2) (* (var a var-a) (* (var b var-b) (calcFunc-sin (var C var-C)))))) :doc "Area from two sides and their included angle." :vars ((A . "area") (a . "side a") (b . "side b") (C . "included angle")))
