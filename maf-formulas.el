@@ -5,11 +5,11 @@
 ;; of formula plists; see modules/maf-formulas.el for the plist shape.
 ;; Edit freely by hand.
 
-;; The applied formulas get a tab of their own beside the math:
-;; h/l in the menu switch between the two. Physics groups before
-;; engineering ones.
+;; Physics and engineering each get a tab of their own after the
+;; math; h/l in the menu switch between the three.
 (setq maf-formulas-sections
-      '(("Physics & Engineering" "Physics" "Engineering")))
+      '(("Physics" "Physics")
+        ("Engineering" "Engineering")))
 
 ;; maf binds TAB to fold every group and S-TAB to fold the group at
 ;; point. Here it's the other way round: TAB acts where point is.
